@@ -47,12 +47,14 @@ textarea{font:400 16px var(--body);color:var(--ink);background:var(--surface);bo
 button:disabled{opacity:.5}#err,[role=alert]{color:var(--warn)}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;padding:10px 12px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}.msg.me{margin-left:36px;border-color:var(--accent)}.msg ul{margin:8px 0;padding-left:18px;white-space:normal}
+.anim{display:block;width:100%;max-width:320px;margin:8px auto;fill:none;stroke-linecap:round;stroke-linejoin:round}.anim .body{stroke:var(--ink);stroke-width:6}.anim .head{fill:var(--ink)}.anim .prop{stroke:var(--mute);stroke-width:3;opacity:.55}.anim .kg{stroke:var(--accent);stroke-width:4;fill:var(--bg)}.anim .cable{stroke:var(--accent);stroke-width:2}.anim .ghost{stroke:var(--mute);stroke-width:4;opacity:.4}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div id="timer" role="timer"><span>Descanso</span><b id="tleft"></b><button id="tskip">Saltar</button></div>
 <nav id="nav" hidden></nav>
+<script src="anim.js"></script>
 <script>
 "use strict";
 /* ---------- datos: ejercicios [nombre, equipo g/d/b, molestias h/l/r, clave técnica, tipo] ---------- */
@@ -212,7 +214,7 @@ function vHoy(){const p=S.profile,n=sessionsList().length,wk=week(),split=SPLITS
 <div class="card"><h3>Calentamiento · 8 min</h3><p class="mute">5 min de bici, cinta o marcha. Movilidad de cadera, tobillo y hombro. Luego 2-3 series de aproximación del primer ejercicio al 40, 60 y 80 % del peso de trabajo.</p></div>`;
  pl.ex.forEach(it=>{const a=advice(it),d=S.draft?.day===i?S.draft.ex[it.j]||[]:[],time=it.x.t==='time';
   out+=`<div class="card"><h3>${esc(it.x.n)}</h3><p><b>${it.sets} × ${it.reps[0]}-${it.reps[1]}${time?' s':''}</b> <span class="mute">descanso ${Math.floor(it.rest/60)}:${String(it.rest%60).padStart(2,'0')} · ${EX[it.pat].n}</span></p>
-<p class="mute">${esc(a.txt)}</p><details><summary>Técnica y variaciones</summary><p>${esc(it.x.c)}</p><select aria-label="Cambiar ejercicio" id="sw${it.j}" data-c="swap" data-d="${i}" data-j="${it.j}">${options(it.pat).map(o=>opt(esc(o.n),esc(o.n),esc(it.x.n))).join('')}</select></details>
+<p class="mute">${esc(a.txt)}</p><details><summary>Cómo se hace y variaciones</summary>${animation(it.x.n)}<p class="mute">Dibujo orientativo. <a style="color:var(--accent)" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(it.x.n+' técnica')}">Ver vídeos</a></p><p>${esc(it.x.c)}</p><select aria-label="Cambiar ejercicio" id="sw${it.j}" data-c="swap" data-d="${i}" data-j="${it.j}">${options(it.pat).map(o=>opt(esc(o.n),esc(o.n),esc(it.x.n))).join('')}</select></details>
 <div class="sets"><span></span><span class="mute">kg</span><span class="mute">${time?'segundos':'reps'}</span><span></span>`;
   for(let s=0;s<it.sets;s++){const v=d[s]||{};out+=`<b>${s+1}</b><input inputmode="decimal" id="w${it.j}_${s}" data-s="${it.j},${s},w" data-d="${i}" aria-label="Peso serie ${s+1}" value="${esc(v.w??'')}" placeholder="${a.w||'–'}"><input inputmode="numeric" id="r${it.j}_${s}" data-s="${it.j},${s},r" data-d="${i}" aria-label="Repeticiones serie ${s+1}" value="${esc(v.r??'')}" placeholder="${it.reps[0]}-${it.reps[1]}"><button class="${v.ok?'done':''}" aria-pressed="${!!v.ok}" aria-label="Serie ${s+1} hecha" data-a="set" data-d="${i}" data-j="${it.j}" data-n="${s}" data-rest="${it.rest}">✓</button>`}
   out+='</div></div>'});
@@ -227,7 +229,7 @@ function vPlan(){const p=S.profile;let vol={};
  return `<h1>Tu plan</h1><p>${p.days} días. Sugerencia: ${sched}. Si fallas un día, sigue por la siguiente sesión.</p>${days}
 <h2>Cómo progresas</h2><div class="card"><p><b>Doble progresión.</b> Mantén el peso hasta completar todas las series en la parte alta del rango con la técnica limpia; entonces sube el peso y vuelve a la parte baja.</p>
 <p><b>Bloques de 6 semanas.</b> El esfuerzo sube de RIR 3 a RIR 1 y la semana 6 descargas.</p><table>${RIR.map((r,k)=>`<tr><td>Semana ${k+1}${k===week()?' (ahora)':''}</td><td>RIR ${r}</td></tr>`).join('')}</table>
-<p><b>Entre bloques.</b> Cambia 1 o 2 ejercicios que se hayan estancado desde “Técnica y variaciones”. Conserva los que siguen subiendo.</p>
+<p><b>Entre bloques.</b> Cambia 1 o 2 ejercicios que se hayan estancado desde “Cómo se hace y variaciones”. Conserva los que siguen subiendo.</p>
 <p><b>Sin peso.</b> Al llegar al techo de repeticiones, pasa a la variante difícil o baja en 3-4 s.</p></div>
 <h2>Cardio y pasos</h2><div class="card"><p>Meta: 8.000-10.000 pasos diarios. Si ahora haces pocos, suma 1.000 cada semana.</p><p>2 sesiones de 25-40 min de ${({andar:'caminata en cuesta',bici:'bicicleta',correr:'carrera suave',nadar:'natación'})[p.cardio||'andar']} a un ritmo en el que puedas hablar. Opcional desde la semana 3: 1 sesión de 8 × 30 s fuertes y 90 s suaves.</p><p class="mute">Ponlo en días libres o después de las pesas.</p></div>
 <h2>Series por patrón y semana</h2><div class="card"><table>${Object.entries(vol).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table><p class="mute">Los básicos también trabajan músculos secundarios, así que brazos y hombros reciben más de lo que indica su fila.</p></div>`}
